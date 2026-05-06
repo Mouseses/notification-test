@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            padding: 18px 24px;
+            background: #1f2937;
+            color: white;
+        }
+
+        main {
+            width: min(1000px, calc(100% - 32px));
+            margin: 24px auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #d7dde7;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 22px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .categories {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .categories label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .categories .muted {
+            margin-bottom: 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font: inherit;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 14px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .error {
+            display: none;
+            margin-top: 10px;
+            color: #b91c1c;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .summary {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            background: #eef6ff;
+            color: #1e3a8a;
+        }
+
+        .summary.show {
+            display: block;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .summary-grid div {
+            padding: 10px;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .summary-grid strong {
+            display: block;
+            font-size: 22px;
+        }
+
+        .table-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+            font-size: 13px;
+        }
+
+        .message {
+            max-width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ok {
+            color: #047857;
+            font-weight: 700;
+        }
+
+        .fail {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        @media (max-width: 720px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Notification System</h1>
+</header>
+
+<main>
+    <section>
+        <h2>Send Notification</h2>
+
+        <label>Category</label>
+        <div class="categories" id="categories">
+            <span class="muted">Loading categories...</span>
+        </div>
+
+        <label for="message">Message</label>
+        <textarea id="message" placeholder="Write your message..."></textarea>
+
+        <button id="sendBtn" onclick="send()">Send</button>
+        <p class="error" id="errMsg"></p>
+
+        <div class="summary" id="summary">
+            Notification sent
+            <div class="summary-grid">
+                <div><strong id="s-sub">0</strong>Subscribers</div>
+                <div><strong id="s-att">0</strong>Attempts</div>
+                <div><strong id="s-ok">0</strong>Successful</div>
+                <div><strong id="s-fail">0</strong>Failed</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="table-head">
+            <h2>History</h2>
+            <span class="muted" id="pollText">Updating...</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Person</th>
+                    <th>Category</th>
+                    <th>Channel</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="tbody">
+                <tr><td colspan="6" class="muted">No notifications yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    const tbody = document.getElementById('tbody');
+    const errMsg = document.getElementById('errMsg');
+    const summary = document.getElementById('summary');
+    const sendBtn = document.getElementById('sendBtn');
+    const pollText = document.getElementById('pollText');
+    const categoriesEl = document.getElementById('categories');
+    const seen = new Set();
+
+    function esc(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function fmtTs(iso) {
+        return new Date(iso).toLocaleString();
+    }
+
+    function rowId(log) {
+        const user = log.userId ?? log.userName;
+        return log.requestId
+            ? `${log.requestId}:${user}:${log.channel}`
+            : `${log.timestamp}:${user}:${log.channel}`;
+    }
+
+    function setText(id, value) {
+        document.getElementById(id).textContent = value;
+    }
+
+    async function loadCategories() {
+        sendBtn.disabled = true;
+        try {
+            const res = await fetch('/categories');
+            if (!res.ok) throw new Error('Could not load categories');
+
+            const categories = await res.json();
+            if (!categories.length) {
+                categoriesEl.innerHTML = '<span class="muted">No categories available.</span>';
+                return;
+            }
+
+            categoriesEl.innerHTML = categories.map((category, index) => `
+                <label>
+                    <input type="radio" name="category" value="${esc(category.code)}" ${index === 0 ? 'checked' : ''}>
+                    ${esc(category.name)}
+                </label>
+            `).join('');
+            sendBtn.disabled = false;
+        } catch (_) {
+            categoriesEl.innerHTML = '<span class="fail">Could not load categories.</span>';
+        }
+    }
+
+    function buildRow(log) {
+        const tr = document.createElement('tr');
+        const status = log.success
+            ? '<span class="ok">OK</span>'
+            : `<span class="fail" title="${esc(log.failureReason)}">${esc(log.failureReason || 'Error')}</span>`;
+
+        tr.innerHTML = `
+            <td>${esc(fmtTs(log.timestamp))}</td>
+            <td>${esc(log.userName || log.userId)}</td>
+            <td>${esc(log.category)}</td>
+            <td>${esc(log.channel)}</td>
+            <td class="message" title="${esc(log.message)}">${esc(log.message)}</td>
+            <td>${status}</td>
+        `;
+        return tr;
+    }
+
+    async function fetchLogs() {
+        try {
+            const res = await fetch('/logs?page=0&size=20');
+            if (!res.ok) return;
+
+            const logs = await res.json();
+            const newLogs = logs.filter(log => !seen.has(rowId(log)));
+            if (!newLogs.length) return;
+
+            if (tbody.querySelector('.muted')) {
+                tbody.innerHTML = '';
+            }
+
+            newLogs.forEach(log => {
+                seen.add(rowId(log));
+                tbody.insertBefore(buildRow(log), tbody.firstChild);
+            });
+
+            pollText.textContent = 'Updated';
+        } catch (_) {
+            pollText.textContent = 'Could not update';
+        }
+    }
+
+    async function send() {
+        const category = document.querySelector('input[name="category"]:checked')?.value;
+        const message = document.getElementById('message').value.trim();
+
+        errMsg.className = 'error';
+        if (!category) {
+            errMsg.textContent = 'Category is required.';
+            errMsg.className = 'error show';
+            return;
+        }
+
+        if (!message) {
+            errMsg.textContent = 'Message is required.';
+            errMsg.className = 'error show';
+            return;
+        }
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending...';
+        summary.className = 'summary';
+
+        try {
+            const res = await fetch('/notifications', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ category, message })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                errMsg.textContent = data.errors?.join(', ') || data.message || 'Could not send.';
+                errMsg.className = 'error show';
+                return;
+            }
+
+            setText('s-sub', data.subscriberCount);
+            setText('s-att', data.attemptedDeliveries);
+            setText('s-ok', data.successfulDeliveries);
+            setText('s-fail', data.failedDeliveries);
+            summary.className = 'summary show';
+            document.getElementById('message').value = '';
+            await fetchLogs();
+        } catch (_) {
+            errMsg.textContent = 'Connection error.';
+            errMsg.className = 'error show';
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send';
+        }
+    }
+
+    loadCategories();
+    fetchLogs();
+    setInterval(fetchLogs, 3000);
+</script>
+</body>
+</html>

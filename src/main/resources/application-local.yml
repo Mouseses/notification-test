@@ -1,0 +1,30 @@
+logging:
+  level:
+    com.example.notificationsystem: DEBUG
+
+app:
+  users:
+    - id: 1
+      name: "Moises Aguilar"
+      email: "moises.aguilar@example.com"
+      phone: "+15550001001"
+      subscribed-categories: [ SPORTS, MOVIES ]
+      notification-channels: [ EMAIL, SMS ]
+    - id: 2
+      name: "Marco Juarez"
+      email: "marco.juarez@example.com"
+      phone: "+15550001002"
+      subscribed-categories: [ FINANCE ]
+      notification-channels: [ EMAIL, PUSH ]
+    - id: 3
+      name: "Carla Gomez"
+      email: "carla.gomez@example.com"
+      phone: "+15550001003"
+      subscribed-categories: [ SPORTS, FINANCE ]
+      notification-channels: [ SMS, PUSH ]
+    - id: 4
+      name: "Carmen Rosas"
+      email: "carmen.rosas@example.com"
+      phone: "+15550001004"
+      subscribed-categories: [ MOVIES ]
+      notification-channels: [ PUSH ]
